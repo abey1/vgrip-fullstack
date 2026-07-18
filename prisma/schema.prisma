@@ -12,13 +12,168 @@ datasource db {
   provider = "postgresql"
 }
 
+enum CrawlStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+enum SearchStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum CampaignStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum CampaignKeywordStatus{
+  ACTIVE
+  INACTIVE
+}
+
+enum ExecutionFrequency {
+  EVERY_15_MINUTES
+  EVERY_30_MINUTES
+  HOURLY
+  DAILY
+  WEEKLY
+}
+
+model User {
+
+  id          String   @id @default(uuid())
+
+  username    String   @unique
+
+  password    String
+
+  createdAt   DateTime @default(now())
+
+  campaigns   Campaign[]
+}
+
 model DiscoveredContact {
+
   id           String   @id @default(uuid())
+
+  campaignId   String
+  campaign     Campaign @relation(fields: [campaignId], references: [id])
+
+  crawlLogId   String?
+  crawlLog CrawlLog? @relation(fields:[crawlLogId], references:[id], onDelete: Cascade)
+
   name         String
-  email        String   @unique
+  email        String @unique
+
   bio          String?
   sourceUrl    String?
   domain       String?
   keyword      String?
+
   discoveredAt DateTime @default(now())
+
+  @@index([campaignId])
+  @@index([sourceUrl])
+  @@index([crawlLogId])
+
+}
+
+model Campaign {
+
+  id                  String   @id @default(uuid())
+
+  createdById         String
+  createdBy           User @relation(fields: [createdById], references: [id])
+
+  name                String @unique
+
+  description         String?
+
+  status              CampaignStatus @default(ACTIVE)
+
+  executionFrequency  ExecutionFrequency
+
+  dailyRecordLimit    Int
+
+  createdAt           DateTime @default(now())
+
+  updatedAt           DateTime @updatedAt
+
+  campaignKeywords            CampaignKeyword[]
+
+  discoveredContacts  DiscoveredContact[]
+
+  searchExecutions    SearchExecution[]
+}
+
+model Keyword {
+
+  id  String @id @default(uuid())
+
+  value  String  @unique
+
+  campaignKeywords CampaignKeyword[]
+}
+
+model CampaignKeyword {
+  
+  campaignId  String
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  
+  keywordId  String
+  keyword Keyword  @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+
+  status CampaignKeywordStatus @default(ACTIVE)
+
+  @@id([campaignId, keywordId])
+
+  @@index([campaignId])
+  @@index([keywordId])
+
+}
+
+model SearchExecution {
+
+  id            String @id @default(uuid())
+
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  startedAt     DateTime @default(now())
+  finishedAt    DateTime?
+
+  keyword       String
+
+  urlsReturned Int  @default(0)
+
+  
+  status        SearchStatus @default(RUNNING)
+
+  crawlLogs          CrawlLog[]
+  @@index([campaignId])
+}
+
+model CrawlLog {
+
+  id                    String    @id @default(uuid())
+
+  searchExecutionId     String
+  searchExecution       SearchExecution  @relation(fields: [searchExecutionId], references: [id], onDelete: Cascade)
+
+  url                   String  
+
+ 
+
+  status                CrawlStatus  @default(RUNNING)
+  durationMs            Int?
+  error                 String?
+
+  createdAt             DateTime  @default(now())
+
+  contacts DiscoveredContact[]
+  @@index([searchExecutionId])
+  @@index([url])
 }
