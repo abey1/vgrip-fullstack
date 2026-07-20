@@ -1,4 +1,6 @@
+import type { UserResponseDto } from "../user/user-response.dto.js";
 export interface LoginResponseDto {
-    id: string;
-    username: string;
+   accessToken: string;
+   refreshToken: string;
+   user: UserResponseDto;
 }

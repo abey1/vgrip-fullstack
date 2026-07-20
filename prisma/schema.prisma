@@ -51,8 +51,9 @@ model User {
 
   createdAt DateTime @default(now())
 
-  campaignsCreated Campaign[] @relation("CampaignCreatedBy")
-  campaignsUpdated Campaign[] @relation("CampaignUpdatedBy")
+  campaignsCreated Campaign[]     @relation("CampaignCreatedBy")
+  campaignsUpdated Campaign[]     @relation("CampaignUpdatedBy")
+  refreshTokens    RefreshToken[]
 }
 
 model DiscoveredContact {
@@ -169,4 +170,15 @@ model CrawlLog {
 
   @@index([searchExecutionId])
   @@index([url])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  token     String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
