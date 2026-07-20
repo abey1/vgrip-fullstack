@@ -1,11 +1,13 @@
 import Fastify from "fastify";
 import healthRoutes from "../health/health.routes.js";
+import authRoutes from "../auth/auth.routes.js";
 
 const app = Fastify({
     logger: true,
 });
 
 app.register(healthRoutes);
+app.register(authRoutes);
 
 app.get("/", async()=>{
     return {

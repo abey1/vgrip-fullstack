@@ -4,6 +4,11 @@ import * as authService from "./auth.service.js";
 
 import type { LoginDto } from "../dto/auth/login.dto.js";
 
+import type {CreateUserDto} from "../dto/user/create-user.dto.js";
+
+import type { RefreshTokenDto } from "../dto/refreshtoken/refresh-refreshtoken.dto.js";
+import type { LogoutTokenDto } from "../dto/token/logout-token.dto.js";
+
 export async function login(request: FastifyRequest<{Body: LoginDto}>, reply: FastifyReply){
     const {username, password} = request.body;
     try{
@@ -12,6 +17,41 @@ export async function login(request: FastifyRequest<{Body: LoginDto}>, reply: Fa
     } catch (error) {
         return reply.status(401).send({
             message: error instanceof Error ? error.message : "Login failed",
+        })
+    }
+}
+
+export async function register(request: FastifyRequest<{Body: CreateUserDto}>, reply: FastifyReply){
+    try{
+        const user = await authService.register(request.body)
+        return reply.status(201).send(user);
+    }catch (error){
+        return reply.status(400).send({
+            message: error instanceof Error ? error.message : "Registration failed"
+        })
+    }
+}
+
+export async function refresh(request: FastifyRequest<{Body: RefreshTokenDto}>, reply: FastifyReply){
+    try{
+        const {token} = request.body;
+        const newToken = await authService.refresh(token);
+        return reply.status(200).send(newToken);
+    }catch (error){
+        return reply.status(401).send({
+            message: error instanceof Error ? error.message : "Refresh token failed"
+        })
+    }
+}
+
+export async function logout(request: FastifyRequest<{Body: LogoutTokenDto}>, reply: FastifyReply){
+    try{
+        const {token} = request.body;
+        await authService.logout(token);
+        return reply.status(200).send({message: "Logged out successfully"});
+    }catch (error){
+        return reply.status(401).send({
+            message: error instanceof Error ? error.message : "Logout failed"
         })
     }
 }
