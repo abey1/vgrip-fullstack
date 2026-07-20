@@ -29,7 +29,7 @@ enum CampaignStatus {
   INACTIVE
 }
 
-enum CampaignKeywordStatus{
+enum CampaignKeywordStatus {
   ACTIVE
   INACTIVE
 }
@@ -43,137 +43,130 @@ enum ExecutionFrequency {
 }
 
 model User {
+  id String @id @default(uuid())
 
-  id          String   @id @default(uuid())
+  username String @unique
 
-  username    String   @unique
+  password String
 
-  password    String
+  createdAt DateTime @default(now())
 
-  createdAt   DateTime @default(now())
-
-  campaigns   Campaign[]
+  campaignsCreated Campaign[] @relation("CampaignCreatedBy")
+  campaignsUpdated Campaign[] @relation("CampaignUpdatedBy")
 }
 
 model DiscoveredContact {
+  id String @id @default(uuid())
 
-  id           String   @id @default(uuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
 
-  campaignId   String
-  campaign     Campaign @relation(fields: [campaignId], references: [id])
+  crawlLogId String?
+  crawlLog   CrawlLog? @relation(fields: [crawlLogId], references: [id], onDelete: Cascade)
 
-  crawlLogId   String?
-  crawlLog CrawlLog? @relation(fields:[crawlLogId], references:[id], onDelete: Cascade)
+  name  String
+  email String @unique
 
-  name         String
-  email        String @unique
-
-  bio          String?
-  sourceUrl    String?
-  domain       String?
-  keyword      String?
+  bio       String?
+  sourceUrl String?
+  domain    String?
+  keyword   String?
 
   discoveredAt DateTime @default(now())
 
   @@index([campaignId])
   @@index([sourceUrl])
   @@index([crawlLogId])
-
 }
 
 model Campaign {
+  id String @id @default(uuid())
 
-  id                  String   @id @default(uuid())
+  createdById String
+  createdBy   User   @relation("CampaignCreatedBy", fields: [createdById], references: [id])
 
-  createdById         String
-  createdBy           User @relation(fields: [createdById], references: [id])
+  updatedById String
+  updatedBy   User   @relation("CampaignUpdatedBy", fields: [updatedById], references: [id])
 
-  name                String @unique
+  name String @unique
 
-  description         String?
+  description String?
 
-  status              CampaignStatus @default(ACTIVE)
+  status CampaignStatus @default(ACTIVE)
 
-  executionFrequency  ExecutionFrequency
+  executionFrequency ExecutionFrequency
 
-  dailyRecordLimit    Int
+  dailyRecordLimit Int
 
-  createdAt           DateTime @default(now())
+  createdAt DateTime @default(now())
 
-  updatedAt           DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 
-  campaignKeywords            CampaignKeyword[]
+  campaignKeywords CampaignKeyword[]
 
-  discoveredContacts  DiscoveredContact[]
+  discoveredContacts DiscoveredContact[]
 
-  searchExecutions    SearchExecution[]
+  searchExecutions SearchExecution[]
 }
 
 model Keyword {
+  id String @id @default(uuid())
 
-  id  String @id @default(uuid())
-
-  value  String  @unique
+  value String @unique
 
   campaignKeywords CampaignKeyword[]
 }
 
 model CampaignKeyword {
-  
-  campaignId  String
-  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  
-  keywordId  String
-  keyword Keyword  @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  keywordId String
+  keyword   Keyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
 
   status CampaignKeywordStatus @default(ACTIVE)
 
   @@id([campaignId, keywordId])
-
   @@index([campaignId])
   @@index([keywordId])
-
 }
 
 model SearchExecution {
+  id String @id @default(uuid())
 
-  id            String @id @default(uuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
-  campaignId    String
-  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
 
-  startedAt     DateTime @default(now())
-  finishedAt    DateTime?
+  keyword String
 
-  keyword       String
+  urlsReturned Int @default(0)
 
-  urlsReturned Int  @default(0)
+  status SearchStatus @default(RUNNING)
 
-  
-  status        SearchStatus @default(RUNNING)
+  crawlLogs CrawlLog[]
 
-  crawlLogs          CrawlLog[]
   @@index([campaignId])
 }
 
 model CrawlLog {
+  id String @id @default(uuid())
 
-  id                    String    @id @default(uuid())
+  searchExecutionId String
+  searchExecution   SearchExecution @relation(fields: [searchExecutionId], references: [id], onDelete: Cascade)
 
-  searchExecutionId     String
-  searchExecution       SearchExecution  @relation(fields: [searchExecutionId], references: [id], onDelete: Cascade)
+  url String
 
-  url                   String  
+  status     CrawlStatus @default(RUNNING)
+  durationMs Int?
+  error      String?
 
- 
-
-  status                CrawlStatus  @default(RUNNING)
-  durationMs            Int?
-  error                 String?
-
-  createdAt             DateTime  @default(now())
+  createdAt DateTime @default(now())
 
   contacts DiscoveredContact[]
+
   @@index([searchExecutionId])
   @@index([url])
 }
