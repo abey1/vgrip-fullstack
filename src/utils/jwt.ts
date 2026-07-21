@@ -4,9 +4,11 @@ import type { JwtPayload } from "jsonwebtoken";
 
 import { jwtConfig } from "../config/jwt.js";
 
-export function generateAccessToken(userId: string): string {
+import type { AccessTokenPayloadDto } from "../dto/user/access-token-payload.dto.js";
+
+export function generateAccessToken(user: AccessTokenPayloadDto): string {
     return jwt.sign(
-        {userId},
+        {id:user.id, username: user.username},
         jwtConfig.accessTokenSecret,
         {
             expiresIn: jwtConfig.accessTokenExpiresIn,
@@ -14,9 +16,9 @@ export function generateAccessToken(userId: string): string {
     );
 }
 
-export function generateRefreshToken(userId: string): string {
+export function generateRefreshToken(user: AccessTokenPayloadDto): string {
     return jwt.sign(
-        {userId},
+        {id:user.id, username: user.username},
         jwtConfig.refreshTokenSecret,
         {
             expiresIn: jwtConfig.refreshTokenExpiresIn,

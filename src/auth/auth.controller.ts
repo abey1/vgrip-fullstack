@@ -55,3 +55,7 @@ export async function logout(request: FastifyRequest<{Body: LogoutTokenDto}>, re
         })
     }
 }
+
+export async function me(request: FastifyRequest, reply: FastifyReply){
+    return reply.status(200).send({user: request.user});
+}

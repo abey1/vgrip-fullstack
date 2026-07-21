@@ -7,6 +7,7 @@ import {hashPassword, comparePassword } from "../utils/password.js";
 import type { RefreshTokenDto } from "../dto/refreshtoken/refresh-refreshtoken.dto.js";
 import * as refreshtokenRepository from "./refreshtoken.repository.js";
 import type { RefreshTokenResponseDto } from "../dto/refreshtoken/refreshtoken-response.dto.js";
+import * as userRepository from "../users/user.repository.js";
 
 export async function login(username: string, password: string): Promise<LoginResponseDto> {
     const user = await authRepository.findByUsername(username);
@@ -21,8 +22,8 @@ export async function login(username: string, password: string): Promise<LoginRe
         throw new Error("Invalid password");
     }
 
-    const accessToken = generateAccessToken(user.id);
-    const refreshToken = generateRefreshToken(user.id);
+    const accessToken = generateAccessToken({id: user.id, username: user.username});
+    const refreshToken = generateRefreshToken({id: user.id, username: user.username});
     const userResponse: UserResponseDto = {
         id: user.id,
         username: user.username,
@@ -65,8 +66,15 @@ export async function register(user: CreateUserDto): Promise<UserResponseDto> {
 
 export async function refresh(refreshToken: string): Promise<RefreshTokenResponseDto> {
     const token = await refreshtokenRepository.findRefreshTokenByToken(refreshToken);
+   
     if(!token){
         throw new Error("Invalid refresh token");
+    }
+
+    const user = await userRepository.findById(token.userId);
+
+    if(!user){
+        throw new Error("User not found");
     }
 
     if(token.revokedAt){
@@ -77,7 +85,7 @@ export async function refresh(refreshToken: string): Promise<RefreshTokenRespons
         throw new Error("Refresh token expired");
     }
 
-    const accessToken = generateAccessToken(token.userId);
+    const accessToken = generateAccessToken({id: user.id, username: user.username});
     return {
         token: accessToken,
         expiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minutes
