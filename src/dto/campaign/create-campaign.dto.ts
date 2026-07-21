@@ -1,4 +1,5 @@
 import { CampaignStatus, ExecutionFrequency } from "../../generated/prisma/enums.js";
+import type { CreateCampaignKeywordRepositoryDto } from "../keyword/create-campaign-keyword-repository.dto.js";
 
 export interface CreateCampaignDto {
     name: string;
@@ -6,5 +7,6 @@ export interface CreateCampaignDto {
     status: CampaignStatus;
     executionFrequency: ExecutionFrequency;
     dailyRecordLimit: number;
-    createdById: string;
+    keywords: CreateCampaignKeywordRepositoryDto[];
 }
+

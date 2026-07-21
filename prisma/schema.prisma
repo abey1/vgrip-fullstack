@@ -113,7 +113,7 @@ model Campaign {
 model Keyword {
   id String @id @default(uuid())
 
-  value String @unique
+  value String
 
   campaignKeywords CampaignKeyword[]
 }
