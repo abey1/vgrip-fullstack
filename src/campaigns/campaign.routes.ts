@@ -2,11 +2,23 @@ import type { FastifyInstance } from "fastify";
 import type { CreateCampaignDto } from "../dto/campaign/create-campaign.dto.js";
 import * as campaignController from "./campaign.controller.js";
 import { authenticate } from "../auth/auth.middleware.js";
+import type { UpdateCampaignDto } from "../dto/campaign/update-campaign.dto.js";
+import type { DeleteCampaignDto } from "../dto/campaign/delete-campaign.dto.js";
 
 export default async function campaignRoutes(app: FastifyInstance) {
   app.post<{ Body: CreateCampaignDto }>(
     "/create-campaign",
     { preHandler: [authenticate] },
     campaignController.createCampaign,
+  );
+  app.put<{ Body: UpdateCampaignDto }>(
+    "/update-campaign",
+    { preHandler: [authenticate] },
+    campaignController.updateCampaign,
+  );
+  app.delete<{ Body: DeleteCampaignDto }>(
+    "/delete-campaign",
+    { preHandler: [authenticate] },
+    campaignController.deleteCampaign,
   );
 }
