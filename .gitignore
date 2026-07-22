@@ -1,7 +1,14 @@
-/node_modules
-.env
-dist
-playwright-report
-test-results
-/src/generated/prisma
-stack.env
+# Dependencies
+**/node_modules/
+
+# Environment files
+**/.env
+**/stack.env
+
+# Build output
+**/dist/
+**/playwright-report/
+**/test-results/
+
+# Prisma generated client
+**/src/generated/prisma/
