@@ -4,7 +4,7 @@ import {generateAccessToken, generateRefreshToken} from "../utils/jwt.js";
 import type { UserResponseDto } from "../dto/user/user-response.dto.js";
 import type { CreateUserDto } from "../dto/user/create-user.dto.js";
 import {hashPassword, comparePassword } from "../utils/password.js";
-import type { RefreshTokenDto } from "../dto/refreshtoken/refresh-refreshtoken.dto.js";
+
 import * as refreshtokenRepository from "./refreshtoken.repository.js";
 import type { RefreshTokenResponseDto } from "../dto/refreshtoken/refreshtoken-response.dto.js";
 import * as userRepository from "../users/user.repository.js";

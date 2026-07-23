@@ -51,9 +51,14 @@ export async function register(request: FastifyRequest<{Body: CreateUserDto}>, r
     }
 }
 
-export async function refresh(request: FastifyRequest<{Body: RefreshTokenDto}>, reply: FastifyReply){
+export async function refresh(request: FastifyRequest, reply: FastifyReply){
     try{
-        const {token} = request.body;
+        const token = request.cookies.refreshToken;
+        if (!token) {
+            return reply.status(401).send({
+                message: "Unauthorized - Refresh token not found"
+            })
+        }
         const newToken = await authService.refresh(token);
         return reply.status(200).send(newToken);
     }catch (error){
