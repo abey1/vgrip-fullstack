@@ -2,7 +2,7 @@ import type{ FastifyRequest, FastifyReply } from "fastify";
 import type { CreateCampaignDto } from "../dto/campaign/create-campaign.dto.js";
 import * as campaignService from "./campaign.service.js";
 import type{ UpdateCampaignDto } from "../dto/campaign/update-campaign.dto.js";
-import type { DeleteCampaignDto } from "../dto/campaign/delete-campaign.dto.js";
+
 
 export async function createCampaign(request: FastifyRequest<{Body: CreateCampaignDto}>, reply: FastifyReply){
 
@@ -26,11 +26,22 @@ export async function updateCampaign(request: FastifyRequest<{Body: UpdateCampai
     return reply.status(200).send(campaign);
 }
 
-export async function deleteCampaign(request: FastifyRequest<{Body: DeleteCampaignDto}>, reply: FastifyReply){
+export async function deleteCampaign(request: FastifyRequest<{Params: {id: string}}>, reply: FastifyReply){
 
-    const dto = request.body;
+    const id = request.params.id;
 
-    const campaign = await campaignService.deleteCampaign(dto);
+    const campaign = await campaignService.deleteCampaign(id);
 
+    return reply.status(200).send(campaign);
+}
+
+export async function findAllCampaigns(request: FastifyRequest, reply: FastifyReply){
+    const campaigns = await campaignService.findAllCampaigns();
+    return reply.status(200).send(campaigns);
+}
+
+export async function findCampaignById(request: FastifyRequest<{Params: {id: string}}>, reply: FastifyReply){
+    const id = request.params.id;
+    const campaign = await campaignService.findCampaignById(id);
     return reply.status(200).send(campaign);
 }

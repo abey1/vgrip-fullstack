@@ -2,9 +2,19 @@ import Fastify from "fastify";
 import healthRoutes from "../health/health.routes.js";
 import authRoutes from "../auth/auth.routes.js";
 import campaignRoutes from "../campaigns/campaign.routes.js";
+import cors from "@fastify/cors";
+import cookie from "@fastify/cookie";
+
 
 const app = Fastify({
     logger: true,
+});
+
+await app.register(cookie);
+
+await app.register(cors, {
+    origin: "http://localhost:5173",
+    credentials: true,
 });
 
 app.register(healthRoutes);

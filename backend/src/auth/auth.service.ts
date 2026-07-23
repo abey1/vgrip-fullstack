@@ -9,7 +9,7 @@ import * as refreshtokenRepository from "./refreshtoken.repository.js";
 import type { RefreshTokenResponseDto } from "../dto/refreshtoken/refreshtoken-response.dto.js";
 import * as userRepository from "../users/user.repository.js";
 
-export async function login(username: string, password: string): Promise<LoginResponseDto> {
+export async function login(username: string, password: string): Promise<LoginResponseDto & { refreshToken: string}>  {
     const user = await authRepository.findByUsername(username);
 
     if(!user){

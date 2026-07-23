@@ -7,13 +7,32 @@ import type { LoginDto } from "../dto/auth/login.dto.js";
 import type {CreateUserDto} from "../dto/user/create-user.dto.js";
 
 import type { RefreshTokenDto } from "../dto/refreshtoken/refresh-refreshtoken.dto.js";
+
 import type { LogoutTokenDto } from "../dto/token/logout-token.dto.js";
+
+import type { RefreshCookieDto } from "../dto/auth/refresh-cookie.dto.js";
+
+const refreshCookieOptions : RefreshCookieDto = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production" ? true : false,
+    maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/auth",
+}
+
+function setRefreshCookie(reply: FastifyReply, refreshToken: string){
+    reply.setCookie("refreshToken", refreshToken, refreshCookieOptions);
+}
 
 export async function login(request: FastifyRequest<{Body: LoginDto}>, reply: FastifyReply){
     const {username, password} = request.body;
     try{
         const user = await authService.login(username, password);
-        return reply.status(200).send(user);
+        setRefreshCookie(reply, user.refreshToken);
+        return reply.status(200).send({
+            accessToken: user.accessToken,
+            user: user.user,
+        });
     } catch (error) {
         return reply.status(401).send({
             message: error instanceof Error ? error.message : "Login failed",

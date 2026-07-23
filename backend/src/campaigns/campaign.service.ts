@@ -3,7 +3,7 @@ import * as campaignRepository from "./campaign.repository.js";
 import type { CreateCampaignRepositoryDto } from "../dto/campaign/create-campaign-repository.dto.js";
 import type { UpdateCampaignRepositoryDto } from "../dto/campaign/update-campaign-repository.dto.js";
 import type { UpdateCampaignDto } from "../dto/campaign/update-campaign.dto.js";
-import type { DeleteCampaignDto } from "../dto/campaign/delete-campaign.dto.js";
+import type { CampaignResponseDto } from "../dto/campaign/campaign-response.dto.js";
 
 export async function createCampaign(dto: CreateCampaignDto, createdById: string){
     const repositoryDto: CreateCampaignRepositoryDto = {
@@ -24,7 +24,17 @@ export async function updateCampaign(dto: UpdateCampaignDto, updatedById: string
     return campaign;
 }
 
-export async function deleteCampaign(dto: DeleteCampaignDto){
-    const campaign = await campaignRepository.deleteCampaign(dto);
+export async function deleteCampaign(id: string){
+    const campaign = await campaignRepository.deleteCampaign(id);
+    return campaign;
+}
+
+export async function findAllCampaigns() : Promise<CampaignResponseDto[]> {
+    const campaigns = await campaignRepository.findAll();
+    return campaigns;
+}
+
+export async function findCampaignById(id: string): Promise<CampaignResponseDto | null> {
+    const campaign = await campaignRepository.findById(id);
     return campaign;
 }

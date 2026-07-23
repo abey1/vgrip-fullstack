@@ -1,21 +1,63 @@
 import { prisma } from "../db/index.js";
-import type { DeleteCampaignDto } from "../dto/campaign/delete-campaign.dto.js";
 
 
 import type { CreateCampaignRepositoryDto } from "../dto/campaign/create-campaign-repository.dto.js";
 
 import type { UpdateCampaignRepositoryDto } from "../dto/campaign/update-campaign-repository.dto.js";
+import type { CampaignResponseDto } from "../dto/campaign/campaign-response.dto.js";
 
-export async function findById(id: string) {
-    return prisma.user.findUnique({
+export async function findById(id: string): Promise<CampaignResponseDto | null> {
+    return prisma.campaign.findUnique({
         where: {
             id,
+        },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+            executionFrequency: true,
+            dailyRecordLimit: true,
+            createdById: true,
+            updatedById: true,
+            campaignKeywords: {
+                select: {
+                    keyword: {
+                        select: { id: true, value: true },
+                    },
+                    status: true,
+                },
+            },
+            createdAt: true,
+            updatedAt: true,
         },
     });
 }
 
-export async function findAll() {
-    return prisma.campaign.findMany();
+export async function findAll() : Promise<CampaignResponseDto[]> {
+    const campaigns = await prisma.campaign.findMany({
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+            executionFrequency: true,
+            dailyRecordLimit: true,
+            createdById: true,
+            updatedById: true,
+            campaignKeywords: {
+                select: {
+                    keyword: {
+                        select: { id: true, value: true },
+                    },
+                    status: true,
+                },
+            },
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+    return campaigns;
 }
 
 export async function create(campaign: CreateCampaignRepositoryDto) {
@@ -113,13 +155,13 @@ export async function update(campaign: UpdateCampaignRepositoryDto) {
 }
 
 
-export async function deleteCampaign(dto: DeleteCampaignDto) {
+export async function deleteCampaign(id: string) {
 
     return prisma.$transaction(async (tx) => {
 
         const deletedCampaign = await tx.campaign.delete({
             where: {
-                id: dto.id,
+                id: id,
             },
             select: {
                 id: true,

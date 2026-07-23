@@ -1,4 +1,8 @@
+import { CampaignKeywordStatus } from "../../generated/prisma/enums.js";
 export interface KeywordResponseDto  {
-    id: string;
-    value: string;
+    keyword: {
+        id: string;
+        value: string;
+    };
+    status: CampaignKeywordStatus;
 }
