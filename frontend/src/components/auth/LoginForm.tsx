@@ -1,35 +1,55 @@
-import { useState, type FormEvent } from 'react'
+import { useState} from 'react'
 import { Eye, EyeOff, Lock, User } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { Card, CardHeader } from '../ui/Card'
 import { Checkbox } from '../../components/ui/Checkbox'
 import { Input } from '../ui/Input'
-
-export interface LoginFormValues {
-  username: string
-  password: string
-  rememberMe: boolean
-}
+import type{ LoginDto } from '../../features/auth/auth.types'
+import { useForm } from 'react-hook-form'
+import {zodResolver} from '@hookform/resolvers/zod'
+import { useNavigate } from 'react-router-dom'
+import { useAppDispatch, useAppSelector } from '../../hooks/hooks'
+import {loginSchema, type LoginFormValuesSchemaType} from '../../features/auth/auth.schema'
+import { login, setUsername, setPassword } from '../../features/auth/auth.slice'
 
 interface LoginFormProps {
-  onSubmit?: (values: LoginFormValues) => void
-  onForgotPassword?: () => void
-  onCreateAccount?: () => void
+    onForgotPassword?: () => void
+    onCreateAccount?: () => void
 }
 
 export function LoginForm({
-  onSubmit,
   onForgotPassword,
   onCreateAccount,
 }: LoginFormProps) {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [rememberMe, setRememberMe] = useState(false)
+const dispatch = useAppDispatch()
+const navigate = useNavigate()
+const {status, error, username, password} = useAppSelector((state) => state.auth)
+// const {setUsername, setPassword} = useAppDispatch()
+
+//   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault()
-    onSubmit?.({ username, password, rememberMe })
+  const {
+    register,
+    handleSubmit,
+    formState: {errors}
+  } = useForm<LoginFormValuesSchemaType>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
+  })
+
+  
+  const onSubmit = async (values: LoginDto) => {
+    console.log('values', values)
+    await dispatch(
+        login({
+            username: values.username,
+            password: values.password,
+        })
+    );
   }
 
   return (
@@ -41,13 +61,14 @@ export function LoginForm({
         description="Sign in to manage your campaigns and keep your lead pipeline moving."
       />
 
-      <form className="space-y-5" onSubmit={handleSubmit}>
+      <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
         <Input
           label="Username"
           autoComplete="username"
           placeholder="e.g. alex.morgan"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
+        //   value={username ?? ''}
+        //   onChange={(event)=>dispatch(setUsername(event.target.value))}
+        {...register('username')}
           leftIcon={<User className="size-4" />}
         />
 
@@ -56,8 +77,9 @@ export function LoginForm({
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="Enter your password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
+        //   value={password ?? ''}
+        //   onChange={(event)=>dispatch(setPassword(event.target.value))}
+        {...register('password')}
           leftIcon={<Lock className="size-4" />}
           rightIcon={
             showPassword ? (
@@ -73,8 +95,8 @@ export function LoginForm({
         <div className="flex items-center justify-between gap-3">
           <Checkbox
             label="Remember me"
-            checked={rememberMe}
-            onChange={(event) => setRememberMe(event.target.checked)}
+            // checked={rememberMe}
+            // onChange={(event) => setRememberMe(event.target.checked)}
           />
           <button
             type="button"
@@ -85,8 +107,8 @@ export function LoginForm({
           </button>
         </div>
 
-        <Button type="submit" variant="primary" size="lg" fullWidth>
-          Sign in
+        <Button type="submit" variant="primary" size="lg" fullWidth disabled={status === 'loading'}>
+          {status === 'loading' ? 'Signing in...' : 'Sign in'}
         </Button>
       </form>
 

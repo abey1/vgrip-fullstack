@@ -10,7 +10,7 @@ export interface RegisterDto {
     surname: string;
 }
 
-interface UserResponseDto {
+export interface UserResponseDto {
     id: string;
     username: string;
     createdAt: Date;
@@ -18,6 +18,5 @@ interface UserResponseDto {
 
 export interface LoginResponseDto {
     accessToken: string;
-    refreshToken: string;
     user: UserResponseDto;
 }
