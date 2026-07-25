@@ -1,10 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../features/auth/auth.slice";
+import campaignReducer from "../features/campaigns/campaign.slice";
 
 export const store = configureStore({
     reducer: {
         auth: authReducer,
-        //campaigns: campaignsReducer,
+        campaigns: campaignReducer,
     },
 });
 

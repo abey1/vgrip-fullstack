@@ -24,7 +24,7 @@ export type CrawlStatus = typeof CrawlStatus[keyof typeof CrawlStatus];
   export const CampaignKeywordStatus = {
     ACTIVE : "ACTIVE",
     INACTIVE : "INACTIVE",
-  } as const;
+  }  as const;
 
   export type CampaignKeywordStatus = typeof CampaignKeywordStatus[keyof typeof CampaignKeywordStatus];
   
@@ -34,6 +34,6 @@ export type CrawlStatus = typeof CrawlStatus[keyof typeof CrawlStatus];
     HOURLY : "HOURLY",
     DAILY : "DAILY",
     WEEKLY : "WEEKLY",
-  }
+  } as const;
 
   export type ExecutionFrequency = typeof ExecutionFrequency[keyof typeof ExecutionFrequency];

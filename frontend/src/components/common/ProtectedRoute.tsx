@@ -1,19 +1,20 @@
-import { Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router-dom";
+import { useAppSelector } from "../../hooks/hooks";
 
-export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+export default function ProtectedRoute({children}: {children: React.ReactNode}) {
+
+    const {isAuthenticated} = useAppSelector((state) => state.auth);
+
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />;
+    }
+
     return children || <Outlet />;
 }
 
 
-// import { Navigate, Outlet } from "react-router-dom";
+// import { Outlet } from "react-router-dom";
 
-// export default function ProtectedRoute() {
-
-//     const isAuthenticated = true; // Replace with Redux or auth hook
-
-//     if (!isAuthenticated) {
-//         return <Navigate to="/login" replace />;
-//     }
-
-//     return <Outlet />;
+// export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
+//     return children || <Outlet />;
 // }
