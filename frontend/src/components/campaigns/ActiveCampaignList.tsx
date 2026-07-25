@@ -2,6 +2,7 @@ import { TableProperties } from 'lucide-react'
 import { Card, CardHeader } from '../ui/Card'
 import { CampaignRow } from './CampaignRow'
 import type { Campaign } from '../../types/Campaign'
+import { useAppSelector } from '../../hooks/hooks'
 
 interface ActiveCampaignsListProps {
   campaigns: Campaign[]
@@ -16,6 +17,9 @@ export function ActiveCampaignsList({
   onEdit,
   onDelete,
 }: ActiveCampaignsListProps) {
+
+  const { allCampaigns } = useAppSelector((state) => state.campaigns);
+  console.log("allCampaigns inside ActiveCampaignList", allCampaigns);
   return (
     <Card>
       <CardHeader
@@ -47,13 +51,10 @@ export function ActiveCampaignsList({
               </tr>
             </thead>
             <tbody>
-              {campaigns.map((campaign) => (
+              {allCampaigns.map((campaign) => (
                 <CampaignRow
+                  {...campaign}
                   key={campaign.id}
-                  campaign={campaign}
-                  onToggleStatus={onToggleStatus}
-                  onEdit={onEdit}
-                  onDelete={onDelete}
                 />
               ))}
             </tbody>

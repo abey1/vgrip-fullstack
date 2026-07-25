@@ -2,22 +2,35 @@ import { Pencil, Play, Square, Trash2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../lib/utils'
 import type { Campaign } from '../../types/Campaign'
+import type { CampaignResponseDto } from '../../features/campaigns/campaign.types'
+import { CampaignStatus } from '../../enums/app.enum'
+import {updateCampaign} from '../../features/campaigns/campaign.slice'
+import { useAppDispatch } from '../../hooks/hooks'
 
-interface CampaignRowProps {
-  campaign: Campaign
-  onToggleStatus: (id: string) => void
-  onEdit: (id: string) => void
-  onDelete: (id: string) => void
-}
 
-export function CampaignRow({
-  campaign,
-  onToggleStatus,
-  onEdit,
-  onDelete,
-}: CampaignRowProps) {
-  const isActive = campaign.status === 'active'
 
+
+
+export function CampaignRow(
+  campaign
+: CampaignResponseDto) {
+  const dispatch = useAppDispatch();
+
+  const isActive = campaign.status === CampaignStatus.ACTIVE
+  function onToggleStatus() {
+  dispatch(updateCampaign({
+    id: campaign.id,
+    status: campaign.status === CampaignStatus.ACTIVE ? CampaignStatus.INACTIVE : CampaignStatus.ACTIVE,
+  }));
+  }
+  
+  function onEdit(id: string) {
+    console.log("onEdit", id);
+  }
+  
+  function onDelete(id: string) {
+    console.log("onDelete", id);
+  }
   return (
     <tr className="border-t border-gray-100">
       <td className="py-4 pr-4">
@@ -32,13 +45,13 @@ export function CampaignRow({
           <div>
             <p className="text-sm font-semibold text-gray-900">{campaign.name}</p>
             <p className="mt-0.5 text-xs text-gray-500">
-              {campaign.keywords.join(', ')}
+              {campaign.campaignKeywords.map((keyword) => keyword.keyword.value).join(', ')}
             </p>
           </div>
         </div>
       </td>
 
-      <td className="px-4 py-4 text-sm text-gray-700">{campaign.frequency}</td>
+      <td className="px-4 py-4 text-sm text-gray-700">{campaign.executionFrequency}</td>
 
       <td className="px-4 py-4 text-sm text-gray-700">
         {campaign.dailyRecordLimit}
@@ -50,7 +63,7 @@ export function CampaignRow({
             <Button
               variant="danger-outline"
               className="px-2.5 py-1.5"
-              onClick={() => onToggleStatus(campaign.id)}
+              onClick={() => onToggleStatus()}
             >
               <Square className="size-3.5 fill-current" />
               Stop
@@ -59,7 +72,7 @@ export function CampaignRow({
             <Button
               variant="success-outline"
               className="px-2.5 py-1.5"
-              onClick={() => onToggleStatus(campaign.id)}
+              onClick={() => onToggleStatus()}
             >
               <Play className="size-3.5 fill-current" />
               Start

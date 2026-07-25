@@ -4,6 +4,10 @@ import { Button } from '../components/ui/Button'
 import { ActiveCampaignsList } from '../components/campaigns/ActiveCampaignList'
 import { CreateCampaignForm } from '../components/campaigns/CreateCampaignForm'
 import type { Campaign, CampaignFormData } from '../types/Campaign'
+import {useAppDispatch} from '../hooks/hooks'
+import { getCampaigns } from '../features/campaigns/campaign.slice'
+
+import { useEffect } from 'react'
 
 const INITIAL_CAMPAIGNS: Campaign[] = [
   {
@@ -37,6 +41,10 @@ interface CampaignsPageProps {
 }
 
 export function CampaignsPage({ onLogout }: CampaignsPageProps) {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(getCampaigns());
+  }, [dispatch]);
   const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS)
   const [showForm, setShowForm] = useState(true)
 
