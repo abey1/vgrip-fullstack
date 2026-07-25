@@ -1,51 +1,62 @@
-import api, { setAccessToken } from "./axios";
-import { getAccessToken } from "./axios";
+import api, { getAccessToken, setAccessToken } from "./axios";
+import { API } from "./endpoints";
 
-api.interceptors.request.use((config) => {
-    
-    const accessToken = getAccessToken();
-    console.log('request interceptor called access token', accessToken)
-    if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
-    }
+/** Endpoints that return 401 for bad credentials / no session — do not try to refresh. */
+const AUTH_ENDPOINTS_SKIP_REFRESH = new Set<string>([
+    API.AUTH.LOGIN,
+    API.AUTH.REGISTER,
+    API.AUTH.LOGOUT,
+    API.AUTH.REFRESH,
+]);
 
-    return config;
-}, (error) => {
-    return Promise.reject(error);
-});
+function shouldSkipRefreshRetry(url: string | undefined): boolean {
+    if (!url) return false;
+    return [...AUTH_ENDPOINTS_SKIP_REFRESH].some(
+        (endpoint) => url === endpoint || url.endsWith(endpoint),
+    );
+}
+
+api.interceptors.request.use(
+    (config) => {
+        const accessToken = getAccessToken();
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
+        }
+        return config;
+    },
+    (error) => Promise.reject(error),
+);
 
 api.interceptors.response.use(
-    (response) => response, 
-    
+    (response) => response,
     async (error) => {
-
         const originalRequest = error.config;
 
-        if (error.response?.status === 401 && !originalRequest._retry && originalRequest.url !== "/auth/refresh") {
-
+        if (
+            error.response?.status === 401 &&
+            originalRequest &&
+            !originalRequest._retry &&
+            !shouldSkipRefreshRetry(originalRequest.url)
+        ) {
             originalRequest._retry = true;
 
             try {
-                const refreshTokenResponse = await api.post("/auth/refresh");
-
+                const refreshTokenResponse = await api.post(API.AUTH.REFRESH);
                 const accessToken = refreshTokenResponse.data.token;
 
                 setAccessToken(accessToken);
+                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
 
-                originalRequest.headers.Authorization = {
-                    ...originalRequest.headers,
-                    Authorization: `Bearer ${accessToken}`
-                }
-
-                return api(originalRequest)
-            }catch{
+                return api(originalRequest);
+            } catch {
                 setAccessToken(null);
-
-                // Redirect to login page
-                window.location.href = "/login";
+                // Only hard-redirect for expired protected-API sessions, not auth form errors.
+                if (window.location.pathname !== "/login") {
+                    window.location.href = "/login";
+                }
             }
         }
 
         return Promise.reject(error);
-    }
+    },
 );

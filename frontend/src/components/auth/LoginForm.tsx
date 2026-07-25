@@ -68,19 +68,17 @@ const {status, error, username, password} = useAppSelector((state) => state.auth
           label="Username"
           autoComplete="username"
           placeholder="e.g. alex.morgan"
-        //   value={username ?? ''}
-        //   onChange={(event)=>dispatch(setUsername(event.target.value))}
+       
         {...register('username')}
           leftIcon={<User className="size-4" />}
         />
+        {errors.username && <p className="text-red-500">{errors.username.message}</p>}
 
         <Input
           label="Password"
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
           placeholder="Enter your password"
-        //   value={password ?? ''}
-        //   onChange={(event)=>dispatch(setPassword(event.target.value))}
         {...register('password')}
           leftIcon={<Lock className="size-4" />}
           rightIcon={
@@ -93,12 +91,11 @@ const {status, error, username, password} = useAppSelector((state) => state.auth
           onRightIconClick={() => setShowPassword((prev) => !prev)}
           rightIconLabel={showPassword ? 'Hide password' : 'Show password'}
         />
+        {errors.password && <p className="text-red-500">{errors.password.message}</p>}
 
         <div className="flex items-center justify-between gap-3">
           <Checkbox
             label="Remember me"
-            // checked={rememberMe}
-            // onChange={(event) => setRememberMe(event.target.checked)}
           />
           <button
             type="button"
