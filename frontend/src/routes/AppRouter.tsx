@@ -18,24 +18,20 @@ export default function AppRouter(){
     return (
         <Routes>
             {/* public routes */}
-
             <Route element={<AuthLayout />}>
-            
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
             </Route>
 
-            {/* protected routes */}
+            {/* bare / must NOT render MainLayout or the campaigns shell flashes */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
 
+            {/* protected routes */}
             <Route element={
-                <ProtectedRoute >
+                <ProtectedRoute>
                     <MainLayout />
                 </ProtectedRoute>
             }>
-                <Route
-                    path="/"
-                    element={<Navigate to="/login" replace />}
-                />
                 <Route path="/campaigns" element={<CampaignsPage />} />
                 <Route path="/records" element={<RecordsPage />} />
                 <Route path="/search-execution" element={<SearchExecutionPage />} />
@@ -43,4 +39,5 @@ export default function AppRouter(){
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>
-    )}
+    )
+}

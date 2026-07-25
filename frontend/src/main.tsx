@@ -4,7 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { BrowserRouter } from 'react-router-dom'
 import AppProvider from './providers/AppProvider.tsx'
-import "./api/interceptor.ts"
+import './api/interceptor.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -13,11 +13,13 @@ import {loginSchema, type LoginFormValuesSchemaType} from '../../features/auth/a
 import { login, setUsername, setPassword } from '../../features/auth/auth.slice'
 
 interface LoginFormProps {
+    onSubmitForm: (values: LoginDto) => void
     onForgotPassword?: () => void
     onCreateAccount?: () => void
 }
 
 export function LoginForm({
+  onSubmitForm,
   onForgotPassword,
   onCreateAccount,
 }: LoginFormProps) {
@@ -42,15 +44,15 @@ const {status, error, username, password} = useAppSelector((state) => state.auth
   })
 
   
-  const onSubmit = async (values: LoginDto) => {
-    console.log('values', values)
-    await dispatch(
-        login({
-            username: values.username,
-            password: values.password,
-        })
-    );
-  }
+//   const onSubmit = async (values: LoginDto) => {
+//     console.log('values', values)
+//     await dispatch(
+//         login({
+//             username: values.username,
+//             password: values.password,
+//         })
+//     );
+//   }
 
   return (
     <Card className="w-full max-w-md p-8 sm:p-10">
@@ -61,7 +63,7 @@ const {status, error, username, password} = useAppSelector((state) => state.auth
         description="Sign in to manage your campaigns and keep your lead pipeline moving."
       />
 
-      <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
+      <form className="space-y-5" onSubmit={handleSubmit(onSubmitForm)}>
         <Input
           label="Username"
           autoComplete="username"

@@ -24,6 +24,31 @@ function setRefreshCookie(reply: FastifyReply, refreshToken: string){
     reply.setCookie("refreshToken", refreshToken, refreshCookieOptions);
 }
 
+function clearRefreshCookie(reply: FastifyReply){
+    reply.clearCookie("refreshToken", {
+        path: refreshCookieOptions.path,
+        httpOnly: refreshCookieOptions.httpOnly,
+        secure: refreshCookieOptions.secure,
+        sameSite: refreshCookieOptions.sameSite,
+    });
+}
+
+function getRefreshToken(request: FastifyRequest){
+    const token = request.cookies.refreshToken;
+    if (!token) {
+        throw new Error("Unauthorized - Refresh token not found");
+    }
+    return token;
+}
+
+function getToken(request: FastifyRequest){
+    const token = request.headers?.["authorization"]?.split(" ")[1];
+    if (!token) {
+        throw new Error("Unauthorized - Token not found");
+    }
+    return token;
+}
+
 export async function login(request: FastifyRequest<{Body: LoginDto}>, reply: FastifyReply){
     const {username, password} = request.body;
     try{
@@ -68,12 +93,15 @@ export async function refresh(request: FastifyRequest, reply: FastifyReply){
     }
 }
 
-export async function logout(request: FastifyRequest<{Body: LogoutTokenDto}>, reply: FastifyReply){
+export async function logout(request: FastifyRequest, reply: FastifyReply){
     try{
-        const {token} = request.body;
+        const token = getRefreshToken(request);
         await authService.logout(token);
+        clearRefreshCookie(reply);
         return reply.status(200).send({message: "Logged out successfully"});
     }catch (error){
+        // Clear cookie even if revoke fails so the browser session cannot refresh again.
+        clearRefreshCookie(reply);
         return reply.status(401).send({
             message: error instanceof Error ? error.message : "Logout failed"
         })

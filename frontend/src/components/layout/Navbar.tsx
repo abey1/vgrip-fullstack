@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { LogOut, ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
@@ -37,15 +37,10 @@ export function Navbar({
   items = defaultItems,
   onLogout,
 }: NavbarProps) {
-  const navigate = useNavigate()
   const isMinimal = variant === 'minimal'
 
   const handleLogout = () => {
-    if (onLogout) {
-      onLogout()
-      return
-    }
-    navigate('/login')
+    onLogout?.()
   }
 
   return (

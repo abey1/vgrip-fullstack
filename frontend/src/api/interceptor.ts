@@ -2,8 +2,9 @@ import api, { setAccessToken } from "./axios";
 import { getAccessToken } from "./axios";
 
 api.interceptors.request.use((config) => {
+    
     const accessToken = getAccessToken();
-
+    console.log('request interceptor called access token', accessToken)
     if (accessToken) {
         config.headers.Authorization = `Bearer ${accessToken}`;
     }
