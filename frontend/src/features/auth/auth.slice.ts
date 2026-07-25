@@ -22,7 +22,7 @@ const initialState: AuthState = {
     password: null,
     status: 'idle',
     error: null,
-    isAuthenticated: getAccessToken() !== null
+    isAuthenticated: false,
 }
 
 export const login = createAsyncThunk(
@@ -69,6 +69,9 @@ const authSlice = createSlice({
         setPassword: (state, action: PayloadAction<string>) => {
             state.password = action.payload;
         },
+        setIsAuthenticated: (state, action: PayloadAction<boolean>) => {
+            state.isAuthenticated = action.payload;
+        }
     },
     extraReducers: (builder) => {
         builder
@@ -109,5 +112,5 @@ const authSlice = createSlice({
     }
 })
 
-export const { setUsername, setPassword } = authSlice.actions;
+export const { setUsername, setPassword,setIsAuthenticated } = authSlice.actions;
 export default authSlice.reducer;

@@ -20,3 +20,8 @@ export interface LoginResponseDto {
     accessToken: string;
     user: UserResponseDto;
 }
+
+export interface RefreshTokenResponseDto {
+    token: string;
+    expiresAt: string;
+}

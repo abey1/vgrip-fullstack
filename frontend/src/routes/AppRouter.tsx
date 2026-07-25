@@ -34,7 +34,7 @@ export default function AppRouter(){
             }>
                 <Route
                     path="/"
-                    element={<Navigate to="/campaign" replace />}
+                    element={<Navigate to="/login" replace />}
                 />
                 <Route path="/campaigns" element={<CampaignsPage />} />
                 <Route path="/records" element={<RecordsPage />} />

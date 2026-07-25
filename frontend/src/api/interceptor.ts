@@ -27,7 +27,7 @@ api.interceptors.response.use(
             try {
                 const refreshTokenResponse = await api.post("/auth/refresh");
 
-                const accessToken = refreshTokenResponse.data.accessToken;
+                const accessToken = refreshTokenResponse.data.token;
 
                 setAccessToken(accessToken);
 
