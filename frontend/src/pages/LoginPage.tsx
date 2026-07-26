@@ -8,15 +8,18 @@ import { login, refreshToken } from '../features/auth/auth.slice'
 
 interface LoginPageProps {
   onForgotPassword?: () => void
-  onCreateAccount?: () => void
+ 
 }
 
 export function LoginPage({
   onForgotPassword,
-  onCreateAccount,
+
 }: LoginPageProps) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const onCreateAccount = () => {
+    navigate('/signup')
+  }
   const { isAuthenticated } = useAppSelector((state) => state.auth)
   const [checkingSession, setCheckingSession] = useState(true)
 

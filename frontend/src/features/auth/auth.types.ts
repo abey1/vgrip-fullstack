@@ -6,8 +6,6 @@ export interface LoginDto {
 export interface RegisterDto {
     username: string;
     password: string;
-    name: string;
-    surname: string;
 }
 
 export interface UserResponseDto {

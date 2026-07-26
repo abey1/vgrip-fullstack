@@ -57,7 +57,7 @@ export const login = createAsyncThunk(
     },
 )
 
-export const register = createAsyncThunk(
+export const registerUser = createAsyncThunk(
     'auth/register',
     async (dto: RegisterDto, { rejectWithValue }) => {
         try {
@@ -101,17 +101,25 @@ const authSlice = createSlice({
         setPassword: (state, action: PayloadAction<string>) => {
             state.password = action.payload
         },
+        clearAuthError: (state) => {
+            state.error = null
+            if (state.status === 'error') {
+                state.status = 'idle'
+            }
+        },
     },
     extraReducers: (builder) => {
         builder
             .addCase(login.pending, (state) => {
                 state.status = 'loading'
+                state.error = null
             })
             .addCase(login.fulfilled, (state, action) => {
                 state.status = 'success'
                 state.user = action.payload.user
                 setAccessToken(action.payload.accessToken)
                 state.isAuthenticated = true
+                state.error = null
                 toast.success('Login successful')
             })
             .addCase(login.rejected, (state, action) => {
@@ -119,15 +127,17 @@ const authSlice = createSlice({
                 state.error = (action.payload as string) ?? 'Login failed'
                 toast.error(state.error)
             })
-            .addCase(register.pending, (state) => {
+            .addCase(registerUser.pending, (state) => {
                 state.status = 'loading'
+                state.error = null
             })
-            .addCase(register.fulfilled, (state, action) => {
+            .addCase(registerUser.fulfilled, (state, action) => {
                 state.status = 'success'
-                state.user = action.payload.user
+                state.user = action.payload
+                state.error = null
                 toast.success('Register successful')
             })
-            .addCase(register.rejected, (state, action) => {
+            .addCase(registerUser.rejected, (state, action) => {
                 state.status = 'error'
                 state.error = (action.payload as string) ?? 'Registration failed'
                 toast.error(state.error)
@@ -179,5 +189,5 @@ const authSlice = createSlice({
     },
 })
 
-export const { setUsername, setPassword } = authSlice.actions
+export const { setUsername, setPassword, clearAuthError } = authSlice.actions
 export default authSlice.reducer
