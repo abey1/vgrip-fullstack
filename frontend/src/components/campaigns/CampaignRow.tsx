@@ -1,19 +1,17 @@
 import { Pencil, Play, Square, Trash2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../lib/utils'
-import type { Campaign } from '../../types/Campaign'
 import type { CampaignResponseDto } from '../../features/campaigns/campaign.types'
 import { CampaignStatus } from '../../enums/app.enum'
 import {updateCampaign} from '../../features/campaigns/campaign.slice'
 import { useAppDispatch } from '../../hooks/hooks'
+import { setUpdateCampaign } from '../../features/campaigns/campaign.slice'
 
+interface CampaignRowProps {
+  campaign: CampaignResponseDto
+}
 
-
-
-
-export function CampaignRow(
-  campaign
-: CampaignResponseDto) {
+export function CampaignRow({ campaign }: CampaignRowProps) {
   const dispatch = useAppDispatch();
 
   const isActive = campaign.status === CampaignStatus.ACTIVE
@@ -24,8 +22,8 @@ export function CampaignRow(
   }));
   }
   
-  function onEdit(id: string) {
-    console.log("onEdit", id);
+  function onEdit() {
+    dispatch(setUpdateCampaign(campaign));
   }
   
   function onDelete(id: string) {
@@ -82,7 +80,7 @@ export function CampaignRow(
           <Button
             variant="secondary"
             className="px-2.5 py-1.5"
-            onClick={() => onEdit(campaign.id)}
+            onClick={() => onEdit()}
           >
             <Pencil className="size-3.5" />
             Edit

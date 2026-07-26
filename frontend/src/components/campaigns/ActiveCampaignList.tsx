@@ -53,7 +53,7 @@ export function ActiveCampaignsList({
             <tbody>
               {allCampaigns.map((campaign) => (
                 <CampaignRow
-                  {...campaign}
+                  campaign={campaign}
                   key={campaign.id}
                 />
               ))}

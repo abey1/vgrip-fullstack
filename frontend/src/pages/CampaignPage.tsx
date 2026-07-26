@@ -4,8 +4,8 @@ import { Button } from '../components/ui/Button'
 import { ActiveCampaignsList } from '../components/campaigns/ActiveCampaignList'
 import { CreateCampaignForm } from '../components/campaigns/CreateCampaignForm'
 import type { Campaign, CampaignFormData } from '../types/Campaign'
-import {useAppDispatch} from '../hooks/hooks'
-import { getCampaigns } from '../features/campaigns/campaign.slice'
+import {useAppDispatch, useAppSelector} from '../hooks/hooks'
+import { getCampaigns, setCreateCampaign } from '../features/campaigns/campaign.slice'
 
 import { useEffect } from 'react'
 
@@ -42,6 +42,7 @@ interface CampaignsPageProps {
 
 export function CampaignsPage({ onLogout }: CampaignsPageProps) {
   const dispatch = useAppDispatch();
+  const { createMode, updateMode } = useAppSelector((state) => state.campaigns)
   useEffect(() => {
     dispatch(getCampaigns());
   }, [dispatch]);
@@ -99,7 +100,7 @@ export function CampaignsPage({ onLogout }: CampaignsPageProps) {
         <h1 className="text-2xl font-bold text-gray-900">Campaigns</h1>
         <Button
           variant="primary"
-          onClick={() => setShowForm(true)}
+          onClick={() => dispatch(setCreateCampaign())}
           className="shrink-0"
         >
           <Plus className="size-4" />
@@ -108,7 +109,7 @@ export function CampaignsPage({ onLogout }: CampaignsPageProps) {
       </div>
 
       <div className="space-y-6">
-        {showForm ? (
+        {createMode || updateMode ? (
           <CreateCampaignForm
             onSaveDraft={handleSaveDraft}
             onCreateAndStart={handleCreateAndStart}

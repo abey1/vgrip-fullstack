@@ -7,6 +7,7 @@ interface KeywordItemProps {
   onToggle: (id: string) => void
   onChange: (id: string, text: string) => void
   onRemove: (id: string) => void
+  isSelected: boolean
 }
 
 export function KeywordItem({
@@ -14,12 +15,13 @@ export function KeywordItem({
   onToggle,
   onChange,
   onRemove,
+  isSelected,
 }: KeywordItemProps) {
   return (
     <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2">
       <input
         type="checkbox"
-        checked={keyword.selected}
+        checked={isSelected}
         onChange={() => onToggle(keyword.id)}
         className="size-4 cursor-pointer accent-blue-600"
         aria-label={`Select keyword ${keyword.text || 'empty'}`}

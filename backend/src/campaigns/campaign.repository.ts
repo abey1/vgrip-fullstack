@@ -142,6 +142,8 @@ export async function update(campaign: UpdateCampaignRepositoryDto) {
             dailyRecordLimit: true,
             createdById: true,
             updatedById: true,
+            createdAt: true,
+            updatedAt: true,
             campaignKeywords: {
                 select: {
                     keyword: {

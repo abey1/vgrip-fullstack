@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
@@ -6,9 +6,8 @@ import type{ CampaignResponseDto } from "./campaign.types";
 import  {CampaignStatus, ExecutionFrequency} from "../../enums/app.enum";
 import type { KeywordResponseDto } from "../keywords/keyword.types";
 
-import { CampaignKeywordStatus } from "../../enums/app.enum";
-
-import {updateCampaign as updateCampaignApi} from "./campaign.api";
+import {updateCampaign as updateCampaignApi, createCampaign as createCampaignApi} from "./campaign.api";
+import type { CreateCampaignDto } from "./campaign.types";
 import type { UpdateCampaignDto } from "./campaign.types";
 import {toast} from "sonner";
 import {getCampaigns as getCampaignsApi } from "./campaign.api";
@@ -24,17 +23,63 @@ export const updateCampaign = createAsyncThunk('campaigns/updateCampaign', async
     return response as CampaignResponseDto;
 });
 
+export const createCampaign = createAsyncThunk('campaigns/createCampaign', async (campaign: CreateCampaignDto) => {
+    const response = await createCampaignApi(campaign);
+    return response as CampaignResponseDto;
+});
+
 const allCampaigns: CampaignResponseDto[] = []
+
+function createEmptyUpdateCampaignDto(): CampaignResponseDto {
+    return {
+        id: "",
+        name: "",
+        description: "",
+        status: CampaignStatus.ACTIVE,
+        executionFrequency: ExecutionFrequency.DAILY,
+        dailyRecordLimit: 0,
+        campaignKeywords: [] as KeywordResponseDto[],
+        createdById: "",
+        updatedById: "",
+        createdAt: new Date(0),
+        updatedAt: new Date(0),
+    }
+}
 
 
 const campaignSlice = createSlice({
     name: 'campaigns',
     initialState:{
         allCampaigns,
+        updateCampaignDto: createEmptyUpdateCampaignDto(),
+        updateMode: false,
+        createMode: false,
         error: "",
         status: 'idle',
     },
-    reducers: {},
+    reducers: {
+        setUpdateCampaign: (state, action: PayloadAction<CampaignResponseDto>) => {
+            // Copy so we never alias a row from allCampaigns into updateCampaignDto
+            state.updateCampaignDto = {
+                ...action.payload,
+                campaignKeywords: action.payload.campaignKeywords?.map((item) => ({
+                    ...item,
+                    keyword: { ...item.keyword },
+                })) ?? [],
+            };
+            state.updateMode = true;
+        },
+        clearUpdateCampaign: (state) => {
+            state.updateCampaignDto = createEmptyUpdateCampaignDto();
+            state.updateMode = false;
+        },
+        setCreateCampaign: (state) => {
+            state.createMode = true;
+        },
+        clearCreateCampaign: (state) => {
+            state.createMode = false;
+        },
+    },
     extraReducers: (builder) => {
         builder
         .addCase(getCampaigns.fulfilled, (state, action) => {
@@ -50,7 +95,11 @@ const campaignSlice = createSlice({
             state.error = "";
         })
         .addCase(updateCampaign.fulfilled, (state, action) => {
-            state.allCampaigns = state.allCampaigns.map((campaign) => campaign.id === action.payload.id ? action.payload : campaign);
+            state.allCampaigns = state.allCampaigns.map((campaign) =>
+                campaign.id === action.payload.id ? action.payload : campaign,
+            );
+            state.updateCampaignDto = createEmptyUpdateCampaignDto();
+            state.updateMode = false;
             toast.dismiss();
             toast.success("Campaign updated successfully");
             state.status = 'succeeded';
@@ -66,9 +115,28 @@ const campaignSlice = createSlice({
             toast.dismiss();
             toast.loading("Updating campaign...");
             state.error = "";
+        })
+        .addCase(createCampaign.fulfilled, (state, action) => {
+            state.allCampaigns.push(action.payload);
+            state.createMode = false;
+            toast.dismiss();
+            toast.success("Campaign created successfully");
+            state.status = 'succeeded';
+        })
+        .addCase(createCampaign.rejected, (state, action) => {
+            state.error = action.error.message || "";
+            toast.dismiss();
+            toast.error("Failed to create campaign");
+            state.status = 'failed';
+        })
+        .addCase(createCampaign.pending, (state) => {
+            state.status = 'loading';
+            toast.dismiss();
+            toast.loading("Creating campaign...");
+            state.error = "";
         });
     }
 });
 
 export default campaignSlice.reducer;
-export const {  } = campaignSlice.actions;
+export const { setUpdateCampaign, clearUpdateCampaign, setCreateCampaign, clearCreateCampaign } = campaignSlice.actions;
