@@ -193,6 +193,11 @@ export function CreateCampaignForm({
       resetToCreateMode()
       return
     }
+    if (createMode) {
+      dispatch(clearCreateCampaign())
+      resetToCreateMode()
+      return
+    }
 
     void handleSubmit((values) => onSaveDraft?.(toFormData(values)))()
   }
@@ -386,14 +391,14 @@ export function CreateCampaignForm({
 
         <div className="flex items-center justify-end gap-3 pt-1">
           <Button type="button" variant="secondary" onClick={handleCancel}>
-            {updateMode ? 'Cancel' : 'Save draft'}
+            Cancel
           </Button>
           <Button type="submit" variant="primary" disabled={isUpdating}>
             {isUpdating
               ? 'Updating...'
               : updateMode
                 ? 'Update'
-                : 'Create & start'}
+                : 'Create'}
           </Button>
         </div>
       </form>

@@ -6,7 +6,7 @@ import type{ CampaignResponseDto } from "./campaign.types";
 import  {CampaignStatus, ExecutionFrequency} from "../../enums/app.enum";
 import type { KeywordResponseDto } from "../keywords/keyword.types";
 
-import {updateCampaign as updateCampaignApi, createCampaign as createCampaignApi} from "./campaign.api";
+import {updateCampaign as updateCampaignApi, createCampaign as createCampaignApi, deleteCampaign as deleteCampaignApi} from "./campaign.api";
 import type { CreateCampaignDto } from "./campaign.types";
 import type { UpdateCampaignDto } from "./campaign.types";
 import {toast} from "sonner";
@@ -25,6 +25,11 @@ export const updateCampaign = createAsyncThunk('campaigns/updateCampaign', async
 
 export const createCampaign = createAsyncThunk('campaigns/createCampaign', async (campaign: CreateCampaignDto) => {
     const response = await createCampaignApi(campaign);
+    return response as CampaignResponseDto;
+});
+
+export const deleteCampaign = createAsyncThunk('campaigns/deleteCampaign', async (campaignId: string) => {
+    const response = await deleteCampaignApi(campaignId);
     return response as CampaignResponseDto;
 });
 
@@ -133,6 +138,24 @@ const campaignSlice = createSlice({
             state.status = 'loading';
             toast.dismiss();
             toast.loading("Creating campaign...");
+            state.error = "";
+        })
+        .addCase(deleteCampaign.fulfilled, (state, action) => {
+            state.allCampaigns = state.allCampaigns.filter((campaign) => campaign.id !== action.payload.id);
+            toast.dismiss();
+            toast.success("Campaign deleted successfully");
+            state.status = 'succeeded';
+        })
+        .addCase(deleteCampaign.rejected, (state, action) => {
+            state.error = action.error.message || "";
+            toast.dismiss();
+            toast.error("Failed to delete campaign");
+            state.status = 'failed';
+        })
+        .addCase(deleteCampaign.pending, (state) => {
+            state.status = 'loading';
+            toast.dismiss();
+            toast.loading("Deleting campaign...");
             state.error = "";
         });
     }

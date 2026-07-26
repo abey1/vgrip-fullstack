@@ -6,6 +6,7 @@ import { CampaignStatus } from '../../enums/app.enum'
 import {updateCampaign} from '../../features/campaigns/campaign.slice'
 import { useAppDispatch } from '../../hooks/hooks'
 import { setUpdateCampaign } from '../../features/campaigns/campaign.slice'
+import { deleteCampaign } from '../../features/campaigns/campaign.slice'
 
 interface CampaignRowProps {
   campaign: CampaignResponseDto
@@ -26,8 +27,8 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
     dispatch(setUpdateCampaign(campaign));
   }
   
-  function onDelete(id: string) {
-    console.log("onDelete", id);
+  function onDeleteCampaign(id: string) {
+    dispatch(deleteCampaign(id));
   }
   return (
     <tr className="border-t border-gray-100">
@@ -89,7 +90,7 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
           <Button
             variant="danger-outline"
             className="px-2.5 py-1.5"
-            onClick={() => onDelete(campaign.id)}
+            onClick={() => onDeleteCampaign(campaign.id)}
           >
             <Trash2 className="size-3.5" />
             Delete

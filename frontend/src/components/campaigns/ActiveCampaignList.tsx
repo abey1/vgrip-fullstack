@@ -18,6 +18,7 @@ export function ActiveCampaignsList({
   onDelete,
 }: ActiveCampaignsListProps) {
 
+  
   const { allCampaigns } = useAppSelector((state) => state.campaigns);
   console.log("allCampaigns inside ActiveCampaignList", allCampaigns);
   return (
@@ -54,6 +55,7 @@ export function ActiveCampaignsList({
               {allCampaigns.map((campaign) => (
                 <CampaignRow
                   campaign={campaign}
+                 
                   key={campaign.id}
                 />
               ))}

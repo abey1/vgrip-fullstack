@@ -24,9 +24,9 @@ export async function updateCampaign(campaign: UpdateCampaignDto): Promise<Campa
     return response.data;
 }
 
-export async function deleteCampaign(id: string): Promise<void> {
+export async function deleteCampaign(id: string): Promise<CampaignResponseDto> {
 
-    const response = await api.delete<void>(API.CAMPAIGNS.DELETE.replace("{id}", id));
+    const response = await api.delete<CampaignResponseDto>(API.CAMPAIGNS.DELETE.replace("{id}", id));
 
     return response.data;
 }
