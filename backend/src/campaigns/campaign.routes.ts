@@ -25,9 +25,20 @@ export default async function campaignRoutes(app: FastifyInstance) {
     { preHandler: [authenticate] },
     campaignController.findAllCampaigns,
   );
+  // More specific than /campaigns/:id — register first
+  app.get<{ Params: { id: string } }>(
+    "/campaigns/:id/keywords",
+    { preHandler: [authenticate] },
+    campaignController.findCampaignKeywords,
+  );
   app.get<{ Params: { id: string } }>(
     "/campaigns/:id",
     { preHandler: [authenticate] },
     campaignController.findCampaignById,
+  );
+  app.get(
+    "/active-campaigns",
+    { preHandler: [authenticate] },
+    campaignController.findActiveCampaignsByFrequency,
   );
 }

@@ -4,6 +4,7 @@ import authRoutes from "../auth/auth.routes.js";
 import campaignRoutes from "../campaigns/campaign.routes.js";
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
+import { runScheduledJob } from "../scheduler/cron.js";
 
 
 const app = Fastify({
@@ -35,6 +36,7 @@ const start = async () => {
             port: 3000,
             host: "0.0.0.0",
         });
+        await runScheduledJob();
         console.log("Server Started")
     }catch(err){
         app.log.error(err);

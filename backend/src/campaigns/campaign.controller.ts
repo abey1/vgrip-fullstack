@@ -45,3 +45,23 @@ export async function findCampaignById(request: FastifyRequest<{Params: {id: str
     const campaign = await campaignService.findCampaignById(id);
     return reply.status(200).send(campaign);
 }
+
+export async function findActiveCampaignsByFrequency(request: FastifyRequest, reply: FastifyReply){
+    // const frequency = request.params.frequency;
+    const campaigns = await campaignService.findActiveCampaignsByFrequency();
+    return reply.status(200).send(campaigns);
+}
+
+export async function findCampaignKeywords(
+  request: FastifyRequest<{ Params: { id: string } }>,
+  reply: FastifyReply,
+) {
+  const campaignId = request.params.id;
+  const keywords = await campaignService.findCampaignKeywords(campaignId);
+
+  if (keywords === null) {
+    return reply.status(404).send({ message: "Campaign not found" });
+  }
+
+  return reply.status(200).send(keywords);
+}

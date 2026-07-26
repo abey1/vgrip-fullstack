@@ -5,6 +5,7 @@ import type { CreateCampaignRepositoryDto } from "../dto/campaign/create-campaig
 
 import type { UpdateCampaignRepositoryDto } from "../dto/campaign/update-campaign-repository.dto.js";
 import type { CampaignResponseDto } from "../dto/campaign/campaign-response.dto.js";
+import type { KeywordResponseDto } from "../dto/keyword/keyword-response.dto.js";
 
 export async function findById(id: string): Promise<CampaignResponseDto | null> {
     return prisma.campaign.findUnique({
@@ -199,4 +200,57 @@ export async function deleteCampaign(id: string) {
     })
 
     
+}
+
+export async function findActiveCampaignsByFrequency(): Promise<CampaignResponseDto[]> {
+    const campaigns = await prisma.campaign.findMany({
+        where: {
+            status: "ACTIVE",
+        },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            status: true,
+            executionFrequency: true,
+            dailyRecordLimit: true,
+            createdById: true,
+            updatedById: true,
+            campaignKeywords: {
+                select: {
+                    keyword: {
+                        select: { id: true, value: true },
+                    },
+                    status: true,
+                },
+            },
+            createdAt: true,
+            updatedAt: true,
+        },
+    });
+    return campaigns;
+}
+
+export async function findCampaignKeywords(campaignId: string): Promise<KeywordResponseDto[]> {
+    const keywords = await prisma.campaignKeyword.findMany({
+        where: {
+            campaignId: campaignId,
+        },
+        select: {
+            keyword: {
+                select: {
+                    id: true,
+                    value: true,
+                },
+            },
+            status: true,
+        },
+    });
+    return keywords.map((keyword) => ({
+        keyword:{
+            id: keyword.keyword.id,
+            value: keyword.keyword.value,
+        },
+        status: keyword.status,
+    }));
 }
