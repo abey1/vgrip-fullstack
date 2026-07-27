@@ -5,6 +5,7 @@ import campaignRoutes from "../campaigns/campaign.routes.js";
 import cors from "@fastify/cors";
 import cookie from "@fastify/cookie";
 import { runScheduledJob } from "../scheduler/cron.js";
+import discoveredContactRoutes from "../discovered-contact/discovered-contact.routes.js";
 
 
 const app = Fastify({
@@ -23,6 +24,7 @@ await app.register(cors, {
 app.register(healthRoutes);
 app.register(authRoutes);
 app.register(campaignRoutes);
+app.register(discoveredContactRoutes);
 
 app.get("/", async()=>{
     return {

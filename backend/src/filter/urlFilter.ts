@@ -5,7 +5,7 @@ export function filterUrls(results: any[]) {
       .map(r => r.link)
       .filter(url => {
         const domainOk =
-          url.includes(".ac.uk") || url.includes(".edu");
+          url.includes(".ac.uk") || url.includes(".edu") || url.includes(".com");
    
         const pathOk = allowedPatterns.some(p => url.includes(p));
    

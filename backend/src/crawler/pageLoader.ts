@@ -2,13 +2,25 @@ import { chromium } from "playwright";
 
 export async function loadPage(url: string): Promise<string> {
  const browser = await chromium.launch({ headless: true });
- const page = await browser.newPage();
 
- await page.goto(url, { waitUntil: "networkidle" });
+ console.log(`[PageLoader] Loading page "${url}"...`);
 
- const html = await page.content();
+ try {
+    const page = await browser.newPage();
+    await page.goto(url, { waitUntil: "networkidle" });
+    const html = await page.content();
+    console.log(`[PageLoader] Page loaded "${url}"...`);
+    return html;
+ }finally {
+    await browser.close();
+ }
+//  const page = await browser.newPage();
 
- await browser.close();
+//  await page.goto(url, { waitUntil: "networkidle" });
 
- return html;
+//  const html = await page.content();
+
+//  await browser.close();
+
+//  return html;
 }

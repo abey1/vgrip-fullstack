@@ -44,7 +44,7 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
           <div>
             <p className="text-sm font-semibold text-gray-900">{campaign.name}</p>
             <p className="mt-0.5 text-xs text-gray-500">
-              {campaign.campaignKeywords.map((keyword) => keyword.keyword.value).join(', ')}
+              {campaign.campaignKeywords.map((keyword) => keyword.keyword.value).join(', ').slice(0, 50)}...
             </p>
           </div>
         </div>
