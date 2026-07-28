@@ -5,17 +5,17 @@ import type { Campaign } from '../../types/Campaign'
 import { useAppSelector } from '../../hooks/hooks'
 
 interface ActiveCampaignsListProps {
-  campaigns: Campaign[]
-  onToggleStatus: (id: string) => void
-  onEdit: (id: string) => void
-  onDelete: (id: string) => void
+  // campaigns: Campaign[]
+  // onToggleStatus: (id: string) => void
+  // onEdit: (id: string) => void
+  // onDelete: (id: string) => void
 }
 
 export function ActiveCampaignsList({
-  campaigns,
-  onToggleStatus,
-  onEdit,
-  onDelete,
+  // campaigns,
+  // onToggleStatus,
+  // onEdit,
+  // onDelete,
 }: ActiveCampaignsListProps) {
 
   
@@ -28,7 +28,7 @@ export function ActiveCampaignsList({
         title="Active campaigns"
       />
 
-      {campaigns.length === 0 ? (
+      {allCampaigns.length === 0 ? (
         <p className="py-8 text-center text-sm text-gray-500">
           No active campaigns yet. Create one above to get started.
         </p>

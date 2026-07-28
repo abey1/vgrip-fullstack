@@ -1,4 +1,4 @@
-import { Pencil, Play, Square, Trash2 } from 'lucide-react'
+import { List, Pencil, Play, Square, Trash2 } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { cn } from '../../lib/utils'
 import type { CampaignResponseDto } from '../../features/campaigns/campaign.types'
@@ -7,6 +7,8 @@ import {updateCampaign} from '../../features/campaigns/campaign.slice'
 import { useAppDispatch } from '../../hooks/hooks'
 import { setUpdateCampaign } from '../../features/campaigns/campaign.slice'
 import { deleteCampaign } from '../../features/campaigns/campaign.slice'
+import { Logs } from './activity/Logs'
+import { useState } from 'react'
 
 interface CampaignRowProps {
   campaign: CampaignResponseDto
@@ -14,7 +16,7 @@ interface CampaignRowProps {
 
 export function CampaignRow({ campaign }: CampaignRowProps) {
   const dispatch = useAppDispatch();
-
+  const [showLogs, setShowLogs] = useState(false);
   const isActive = campaign.status === CampaignStatus.ACTIVE
   function onToggleStatus() {
   dispatch(updateCampaign({
@@ -30,7 +32,12 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
   function onDeleteCampaign(id: string) {
     dispatch(deleteCampaign(id));
   }
+
+  function onToggleLogs() {
+    setShowLogs(!showLogs);
+  }
   return (
+    <>
     <tr className="border-t border-gray-100">
       <td className="py-4 pr-4">
         <div className="flex items-start gap-2.5">
@@ -95,8 +102,27 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
             <Trash2 className="size-3.5" />
             Delete
           </Button>
+
+          <Button
+            variant="secondary"
+            className="px-2.5 py-1.5"
+            onClick={() => onToggleLogs()}
+          >
+            <List className="size-3.5" />
+            Logs
+          </Button>
         </div>
       </td>
     </tr>
+    
+    {showLogs ? (
+      <tr className="border-t border-gray-100 bg-gray-50/80">
+        <td colSpan={4} className="px-4 py-4">
+          <Logs campaignId={campaign.id} />
+        </td>
+      </tr>
+    ) : null}
+    </>
+    
   )
 }

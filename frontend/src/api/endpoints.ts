@@ -14,4 +14,7 @@ export const API = {
         DELETE: "/delete-campaign/{id}",
         FIND_BY_ID: "/campaigns/{id}",
     },
+    CONTACTS:{
+        FIND_ALL: "/discovered-contacts",
+    },
 }

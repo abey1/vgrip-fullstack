@@ -9,32 +9,32 @@ import { getCampaigns, setCreateCampaign } from '../features/campaigns/campaign.
 
 import { useEffect } from 'react'
 
-const INITIAL_CAMPAIGNS: Campaign[] = [
-  {
-    id: '1',
-    name: 'Find AI Engineers',
-    keywords: ['AI Engineering', 'Cambridge University'],
-    frequency: 'Daily',
-    dailyRecordLimit: 250,
-    status: 'active',
-  },
-  {
-    id: '2',
-    name: 'Find AI Engineers',
-    keywords: ['AI Engineering', 'Cambridge University'],
-    frequency: '2x week',
-    dailyRecordLimit: 100,
-    status: 'stopped',
-  },
-  {
-    id: '3',
-    name: 'Find AI Engineers',
-    keywords: ['AI Engineering', 'Cambridge University'],
-    frequency: 'Daily',
-    dailyRecordLimit: 250,
-    status: 'active',
-  },
-]
+// const INITIAL_CAMPAIGNS: Campaign[] = [
+//   {
+//     id: '1',
+//     name: 'Find AI Engineers',
+//     keywords: ['AI Engineering', 'Cambridge University'],
+//     frequency: 'Daily',
+//     dailyRecordLimit: 250,
+//     status: 'active',
+//   },
+//   {
+//     id: '2',
+//     name: 'Find AI Engineers',
+//     keywords: ['AI Engineering', 'Cambridge University'],
+//     frequency: '2x week',
+//     dailyRecordLimit: 100,
+//     status: 'stopped',
+//   },
+//   {
+//     id: '3',
+//     name: 'Find AI Engineers',
+//     keywords: ['AI Engineering', 'Cambridge University'],
+//     frequency: 'Daily',
+//     dailyRecordLimit: 250,
+//     status: 'active',
+//   },
+// ]
 
 interface CampaignsPageProps {
   onLogout?: () => void
@@ -46,7 +46,7 @@ export function CampaignsPage({ onLogout }: CampaignsPageProps) {
   useEffect(() => {
     dispatch(getCampaigns());
   }, [dispatch]);
-  const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS)
+  // const [campaigns, setCampaigns] = useState<Campaign[]>(INITIAL_CAMPAIGNS)
   const [showForm, setShowForm] = useState(true)
 
   const handleCreateAndStart = (data: CampaignFormData) => {
@@ -65,29 +65,29 @@ export function CampaignsPage({ onLogout }: CampaignsPageProps) {
       status: 'active',
     }
 
-    setCampaigns((prev) => [campaign, ...prev])
+    // setCampaigns((prev) => [campaign, ...prev])
   }
 
   const handleSaveDraft = (data: CampaignFormData) => {
     console.log('Draft saved:', data)
   }
 
-  const handleToggleStatus = (id: string) => {
-    setCampaigns((prev) =>
-      prev.map((campaign) =>
-        campaign.id === id
-          ? {
-              ...campaign,
-              status: campaign.status === 'active' ? 'stopped' : 'active',
-            }
-          : campaign,
-      ),
-    )
-  }
+  // const handleToggleStatus = (id: string) => {
+  //   setCampaigns((prev) =>
+  //     prev.map((campaign) =>
+  //       campaign.id === id
+  //         ? {
+  //             ...campaign,
+  //             status: campaign.status === 'active' ? 'stopped' : 'active',
+  //           }
+  //         : campaign,
+  //     ),
+  //   )
+  // }
 
-  const handleDelete = (id: string) => {
-    setCampaigns((prev) => prev.filter((campaign) => campaign.id !== id))
-  }
+  // const handleDelete = (id: string) => {
+  //   setCampaigns((prev) => prev.filter((campaign) => campaign.id !== id))
+  // }
 
   const handleEdit = (id: string) => {
     console.log('Edit campaign:', id)
@@ -117,10 +117,10 @@ export function CampaignsPage({ onLogout }: CampaignsPageProps) {
         ) : null}
 
         <ActiveCampaignsList
-          campaigns={campaigns}
-          onToggleStatus={handleToggleStatus}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          // campaigns={campaigns}
+          // onToggleStatus={handleToggleStatus}
+          // onEdit={handleEdit}
+          // onDelete={handleDelete}
         />
       </div>
     </>
