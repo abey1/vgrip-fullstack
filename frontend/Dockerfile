@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 
@@ -8,9 +8,7 @@ RUN npm ci
 
 COPY . .
 
-RUN npm run build
+EXPOSE 5173
 
-EXPOSE 3000
-
-CMD ["npm", "start"]
-
+# Bind to 0.0.0.0 so the Vite server is reachable from the host
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]

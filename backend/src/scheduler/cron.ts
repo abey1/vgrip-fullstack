@@ -7,7 +7,7 @@ import type { CampaignResponseDto } from "../dto/campaign/campaign-response.dto.
 const campaignTasks = new Map<string, ScheduledTask>();
 const runningCampaigns = new Set<string>();
 
-const FREQUENCY_CRONS = {
+export const FREQUENCY_CRONS = {
   EVERY_15_MINUTES: "*/15 * * * *",
   EVERY_30_MINUTES: "*/30 * * * *",
   HOURLY: "0 * * * *",

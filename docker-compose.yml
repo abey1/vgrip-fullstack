@@ -1,52 +1,56 @@
 services:
-  app:
-    image: bruckabey/vgrip:latest
-    # build: .
-    container_name: vgrip-app
-
-    env_file:
-      - stack.env
-
+  frontend:
+    container_name: vgrip-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
     environment:
-      # Inside the compose network, "localhost" would point at the app
-      # container itself, so override the host-oriented URL from .env.
+      # Browser calls the published host port, not the Docker service name
+      VITE_API_URL: http://localhost:3000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    container_name: vgrip-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend/.env
+    environment:
+      # Override host .env so the API reaches Postgres on the compose network
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/vgrip
-
-    # only for dev
-    # volumes:
-    #   - .:/app
-    #   - /app/node_modules
-
+      NODE_ENV: production
     depends_on:
       postgres:
         condition: service_healthy
-
-    # has been replaced by entrypoint.sh in dockerfile
-    # command: npm run start
+    restart: unless-stopped
 
   postgres:
-    image: postgres:16
-
-    healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
+    image: postgres:18
     container_name: vgrip-postgres
-
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: vgrip
-
     ports:
-      # Host port 5433 because a native Windows PostgreSQL service
-      # already occupies 5432 on this machine.
-      - "5432:5432"
-
+      # Host 5433 avoids clashing with a local Windows Postgres on 5432
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # Postgres 18+ requires mounting /var/lib/postgresql (not .../data)
+      # so versioned data dirs work with pg_upgrade.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vgrip"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
 
 volumes:
   postgres_data:

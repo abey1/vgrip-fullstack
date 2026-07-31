@@ -17,7 +17,7 @@ interface CampaignRowProps {
 
 export function CampaignRow({ campaign }: CampaignRowProps) {
   const dispatch = useAppDispatch()
-  const [showLogs, setShowLogs] = useState(false)
+  const [showLogs, setShowLogs] = useState(true)
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const isActive = campaign.status === CampaignStatus.ACTIVE
 

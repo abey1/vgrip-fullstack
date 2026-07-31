@@ -7,12 +7,33 @@ import type { CampaignResponseDto } from "../dto/campaign/campaign-response.dto.
 import type { KeywordResponseDto } from "../dto/keyword/keyword-response.dto.js";
 import { scheduleCampaign, unscheduleCampaign } from "../scheduler/cron.js";
 import {runCampaign} from "../scheduler/cron.js";
+import { FREQUENCY_CRONS } from "../scheduler/cron.js";
+
+
+function scheduleCampaignIfActive(status: string, campaignId: string, executionFrequency: string){
+    if (status === "ACTIVE") {
+        scheduleCampaign({
+            id: campaignId,
+            executionFrequency: executionFrequency as keyof typeof FREQUENCY_CRONS,
+        });
+        // Do not await — pipeline is long-running and would block/timeout the HTTP response.
+        void runCampaign(campaignId);
+        console.log("Scheduling campaign", campaignId);
+    } else if (status === "INACTIVE") {
+        unscheduleCampaign(campaignId);
+        console.log("Unscheduling campaign", campaignId);
+    }
+
+}
+
 export async function createCampaign(dto: CreateCampaignDto, createdById: string){
     const repositoryDto: CreateCampaignRepositoryDto = {
         ...dto,
         createdById: createdById,
     }
     const campaign = await campaignRepository.create(repositoryDto);
+
+    scheduleCampaignIfActive(campaign.status, campaign.id, campaign.executionFrequency);
     
     return campaign;
 }
@@ -24,18 +45,20 @@ export async function updateCampaign(dto: UpdateCampaignDto, updatedById: string
     }
     const campaign = await campaignRepository.update(repositoryDto);
 
-    if (repositoryDto.status === "ACTIVE") {
-        scheduleCampaign({
-            id: campaign.id,
-            executionFrequency: campaign.executionFrequency,
-        });
-        // Do not await — pipeline is long-running and would block/timeout the HTTP response.
-        void runCampaign(campaign.id);
-        console.log("Scheduling campaign", campaign.id);
-    } else if (repositoryDto.status === "INACTIVE") {
-        unscheduleCampaign(campaign.id);
-        console.log("Unscheduling campaign", campaign.id);
-    }
+    scheduleCampaignIfActive(campaign.status, campaign.id, campaign.executionFrequency);
+
+    // if (repositoryDto.status === "ACTIVE") {
+    //     scheduleCampaign({
+    //         id: campaign.id,
+    //         executionFrequency: campaign.executionFrequency,
+    //     });
+    //     // Do not await — pipeline is long-running and would block/timeout the HTTP response.
+    //     void runCampaign(campaign.id);
+    //     console.log("Scheduling campaign", campaign.id);
+    // } else if (repositoryDto.status === "INACTIVE") {
+    //     unscheduleCampaign(campaign.id);
+    //     console.log("Unscheduling campaign", campaign.id);
+    // }
 
     return campaign;
 }
