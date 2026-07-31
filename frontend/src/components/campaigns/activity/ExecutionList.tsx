@@ -1,16 +1,31 @@
-import { ExecutionListItem, type ExecutionItem } from './ExecutionListItem'
+import { useEffect } from 'react'
+import { ExecutionListItem } from './ExecutionListItem'
+import { useAppSelector, useLogs } from '../../../hooks/hooks'
 
 interface ExecutionListProps {
-  executions: ExecutionItem[]
-  selectedId?: string
-  onSelect?: (id: string) => void
+  campaignId: string
+  selectedExecutionId?: string
+  onSelect: (executionId: string) => void
 }
 
 export function ExecutionList({
-  executions,
-  selectedId,
+  campaignId,
+  selectedExecutionId,
   onSelect,
 }: ExecutionListProps) {
+  const searchExecutions = useAppSelector(
+    (state) => state.searchExecutions.byCampaignId[campaignId] ?? [],
+  )
+
+  // Keep crawl slice updated for the selected execution (and react-query cache)
+  useLogs(selectedExecutionId ?? '')
+
+  useEffect(() => {
+    if (!selectedExecutionId && searchExecutions.length > 0) {
+      onSelect(searchExecutions[0].id)
+    }
+  }, [searchExecutions, selectedExecutionId, onSelect])
+
   return (
     <section className="flex h-full min-h-0 flex-col rounded-xl border border-gray-200 bg-white">
       <header className="border-b border-gray-100 px-4 py-3">
@@ -18,16 +33,16 @@ export function ExecutionList({
       </header>
 
       <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
-        {executions.length === 0 ? (
+        {searchExecutions.length === 0 ? (
           <p className="px-2 py-6 text-center text-sm text-gray-500">
             No executions yet.
           </p>
         ) : (
-          executions.map((execution) => (
+          searchExecutions.map((execution) => (
             <ExecutionListItem
               key={execution.id}
               execution={execution}
-              selected={execution.id === selectedId}
+              selected={execution.id === selectedExecutionId}
               onSelect={onSelect}
             />
           ))

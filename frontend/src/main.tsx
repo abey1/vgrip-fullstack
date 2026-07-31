@@ -5,13 +5,16 @@ import App from './App.tsx'
 import { BrowserRouter } from 'react-router-dom'
 import AppProvider from './providers/AppProvider.tsx'
 import './api/interceptor.ts'
+import QueryProvider from './providers/QueryPjrovider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <AppProvider>
-        <App />
-      </AppProvider>
+      <QueryProvider>
+        <AppProvider>
+          <App />
+        </AppProvider>
+      </QueryProvider>
     </BrowserRouter>
   </StrictMode>,
 )

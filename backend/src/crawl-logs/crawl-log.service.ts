@@ -1,4 +1,4 @@
-import { createCrawlLog } from "./crawl-log.repository.js";
+import { createCrawlLog, findAllCrawlLogsByExecutionId } from "./crawl-log.repository.js";
 import { updateCrawlLog } from "./crawl-log.repository.js";
 import type { CreateCrawlLogDto } from "../dto/crawl-log/create-crawl-log.dto.ts";
 import type { CrawlLogResponseDto } from "../dto/crawl-log/crawl-log-response.dto.ts";
@@ -12,3 +12,6 @@ export async function updateCrawlLogService(id: string, updateCrawlLogDto: Updat
     return updateCrawlLog(id, updateCrawlLogDto);
 }
 
+export async function findAllCrawlLogsByExecutionIdService(executionId: string): Promise<CrawlLogResponseDto[]> {
+    return findAllCrawlLogsByExecutionId(executionId);
+}

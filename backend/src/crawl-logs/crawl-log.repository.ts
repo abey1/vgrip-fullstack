@@ -34,3 +34,18 @@ export async function updateCrawlLog(id: string, updateCrawlLog: UpdateCrawlLogD
         },
     });
 }
+
+export async function findAllCrawlLogsByExecutionId(executionId: string): Promise<CrawlLogResponseDto[]> {
+    return prisma.crawlLog.findMany({
+        where: { searchExecutionId: executionId },
+        select: {
+            id: true,
+            searchExecutionId: true,
+            url: true,
+            status: true,
+            durationMs: true,
+            error: true,
+            createdAt: true,
+        },
+    });
+}

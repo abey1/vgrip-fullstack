@@ -1,4 +1,10 @@
 export const API = {
+    CRAWL:{
+        FIND_ALL: "/{id}/crawl-logs",
+    },
+    SEARCH_EXECUTIONS:{
+        FIND_ALL: "/{id}/search-executions",
+    },
     AUTH:{
         LOGIN: "/auth/login",
         REGISTER: "/auth/register",

@@ -1,15 +1,8 @@
 import { cn } from '../../../lib/utils'
-import type { SearchStatus } from '../../../enums/app.enum'
-
-export interface ExecutionItem {
-  id: string
-  keyword: string
-  status: SearchStatus
-  urlsReturned: number
-}
+import type { SearchExecutionResponseDto } from '../../../features/search-execution/search-execution.types'
 
 interface ExecutionListItemProps {
-  execution: ExecutionItem
+  execution: SearchExecutionResponseDto
   selected?: boolean
   onSelect?: (id: string) => void
 }

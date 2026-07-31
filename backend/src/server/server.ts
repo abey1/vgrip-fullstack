@@ -8,6 +8,7 @@ import { runScheduledJob } from "../scheduler/cron.js";
 import discoveredContactRoutes from "../discovered-contact/discovered-contact.routes.js";
 import contactRoutes from "../contacts/contact.routes.js";
 import searchExecutionRoutes from "../search-executions/search-execution.routes.js";
+import { crawlLogRoutes } from "../crawl-logs/crawl-log.routes.js";
 
 
 const app = Fastify({
@@ -29,6 +30,7 @@ app.register(campaignRoutes);
 app.register(discoveredContactRoutes);
 app.register(contactRoutes);
 app.register(searchExecutionRoutes);
+app.register(crawlLogRoutes);
 
 app.get("/", async()=>{
     return {

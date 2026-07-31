@@ -118,11 +118,10 @@ export function CampaignRow({ campaign }: CampaignRowProps) {
     {showLogs ? (
       <tr className="border-t border-gray-100 bg-gray-50/80">
         <td colSpan={4} className="px-4 py-4">
-          <Logs campaignId={campaign.id} />
+          <Logs campaignId={campaign.id}/>
         </td>
       </tr>
-    ) : null}
+      ) : null}
     </>
-    
-  )
+  );
 }
