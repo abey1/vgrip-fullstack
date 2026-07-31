@@ -60,7 +60,7 @@ model DiscoveredContact {
   id String @id @default(uuid())
 
   campaignId String
-  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   crawlLogId String?
   crawlLog   CrawlLog? @relation(fields: [crawlLogId], references: [id], onDelete: Cascade)
