@@ -1,18 +1,30 @@
 services:
-  app:
-    image: bruckabey/vgrip:latest
-    container_name: vgrip-app
+  frontend:
+    image: bruckabey/vgrip-frontend:latest
+    container_name: vgrip-frontend
 
     environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/vgrip
+      VITE_API_URL: ${VITE_API_URL}
+
+    depends_on:
+      - backend
+
+  backend:
+    image: bruckabey/vgrip-backend:latest
+    container_name: vgrip-backend
+
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
       SERPER_API_KEY: ${SERPER_API_KEY}
+      JWT_ACCESS_TOKEN_SECRET: ${JWT_ACCESS_TOKEN_SECRET}
+      JWT_REFRESH_TOKEN_SECRET: ${JWT_REFRESH_TOKEN_SECRET}
+      NODE_ENV: ${NODE_ENV}
 
     depends_on:
       - postgres
 
   postgres:
-    image: postgres:16
-
+    image: postgres:18
     container_name: vgrip-postgres
 
     environment:
@@ -20,8 +32,48 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: vgrip
 
+    ports:
+      - "5432:5432"
+
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+    
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vgrip"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    
+    restart: unless-stopped
 
 volumes:
+  postgres_data:
+
+
+# services:
+#   app:
+#     image: bruckabey/vgrip:latest
+#     container_name: vgrip-app
+
+#     environment:
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/vgrip
+#       SERPER_API_KEY: ${SERPER_API_KEY}
+
+#     depends_on:
+#       - postgres
+
+#   postgres:
+#     image: postgres:16
+
+#     container_name: vgrip-postgres
+
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: postgres
+#       POSTGRES_DB: vgrip
+
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+
+# volumes:
   postgres_data:
